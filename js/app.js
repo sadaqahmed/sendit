@@ -117,7 +117,7 @@ function wireConn(conn, isSender) {
   conn.on('data', data => {
     if (isSender) {
       if (data && data.type === 'ready') sendNextChunk(conn);
-      if (data && data.type === 'next') { fileIndex++; sendNextChunk(conn); }
+      if (data && data.type === 'next') { sendState.index++; sendState.offset = 0; sendNextChunk(conn); }
       return;
     }
     if (data.type === 'meta') { state.received = data.files.map(f => ({ ...f, chunks: [], done: false, received: 0 })); renderReceiveFiles(); conn.send({ type: 'ready' }); }
