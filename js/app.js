@@ -7,7 +7,7 @@ function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.
 function toast(msg, type) { const wrap = $('#toast-wrap'); const t = el('div', 'toast ' + (type || ''), msg); wrap.appendChild(t); setTimeout(() => t.remove(), 3500); }
 function fmtSize(b) { if (b < 1024) return b + ' B'; if (b < 1048576) return (b/1024).toFixed(1) + ' KB'; if (b < 1073741824) return (b/1048576).toFixed(1) + ' MB'; return (b/1073741824).toFixed(2) + ' GB'; }
 function randCode() { return Math.random().toString(36).slice(2,6).toUpperCase() + Math.random().toString(36).slice(2,6).toUpperCase(); }
-function shareLink(code) { return location.origin + location.pathname + '#receive=' + code; }
+function shareLink(code) { return location.origin + location.pathname + '#receive=' + code; }function qrUrl(t){return 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data='+encodeURIComponent(t);}
 
 const view = $('#view-home');
 
@@ -47,9 +47,9 @@ function startSending() {
   if (!state.files.length) return;
   state.code = randCode(); state.mode = 'send'; view.innerHTML = '';
   const card = el('div','card');
-  card.innerHTML = `<div class="waiting"><div class="spinner" id="spin"></div><h3 style="margin:6px 0 0">Share this link</h3><p style="color:var(--muted);margin:4px 0 14px">Send it to the person receiving your files. Keep this page open.</p><div class="code" id="code">${state.code}</div><div class="share-box" style="width:100%"><label>Or copy this link</label><div class="link-row"><input id="link" readonly value="${shareLink(state.code)}" /><button class="btn primary" id="copy">Copy</button></div></div><div class="file-list" id="filelist"></div><div id="transfer"></div><button class="btn ghost" id="cancel" style="margin-top:12px">Cancel</button></div>`;
+  card.innerHTML = `<div class="waiting"><div class="spinner" id="spin"></div><h3 style="margin:6px 0 0">Share this link</h3><p style="color:var(--muted);margin:4px 0 14px">Send it to the person receiving your files. Keep this page open.</p><img id="qr" src="${qrUrl(shareLink(state.code))}" alt="QR" style="width:200px;height:200px;border-radius:12px;background:#fff;padding:8px;margin:0 auto 12px;display:block" /><div class="code" id="code">${state.code}</div><div class="share-box" style="width:100%"><label>Or copy this link</label><div class="link-row"><input id="link" readonly value="${shareLink(state.code)}" /><button class="btn primary" id="copy">Copy</button><button class="btn ghost" id="wa" style="margin-left:8px">WhatsApp</button></div></div><div class="file-list" id="filelist"></div><div id="transfer"></div><button class="btn ghost" id="cancel" style="margin-top:12px">Cancel</button></div>`;
   view.appendChild(card); renderFileListInline();
-  $('#copy').addEventListener('click', () => { navigator.clipboard.writeText($('#link').value); toast('Link copied','ok'); });
+  $('#copy').addEventListener('click', () => { navigator.clipboard.writeText($('#link').value); toast('Link copied','ok'); });$('#wa').addEventListener('click', () => { window.open('https://wa.me/?text=' + encodeURIComponent('Get my files on SendIt: ' + $('#link').value), '_blank'); });
   $('#cancel').addEventListener('click', () => { cleanup(); renderHome(); });
   initPeer(state.code, true);
 }
